@@ -789,12 +789,55 @@ N100 G0 Z50 M5"""
             try:
                 with open(file_name, "r") as f:
                     svg_content = f.read()
-                # Convert SVG to GCODE using the imported function
-                gcode = svg2gcode.svg_to_gcode(svg_content)
+
+                # Show options dialog
+                dialog = QDialog(self)
+                dialog.setWindowTitle("SVG Import Options")
+                layout = QVBoxLayout(dialog)
+
+                # Centering checkbox
+                center_checkbox = QCheckBox("Center the design")
+                layout.addWidget(center_checkbox)
+
+                # Scale input
+                scale_layout = QHBoxLayout()
+                scale_label = QLabel("Scale to maximum extent (mm):")
+                scale_input = QLineEdit()
+                scale_input.setPlaceholderText("Leave blank for no scaling")
+                scale_layout.addWidget(scale_label)
+                scale_layout.addWidget(scale_input)
+                layout.addLayout(scale_layout)
+
+                # Buttons
+                button_box = QDialogButtonBox(
+                    QDialogButtonBox.Ok | QDialogButtonBox.Cancel
+                )
+                button_box.accepted.connect(dialog.accept)
+                button_box.rejected.connect(dialog.reject)
+                layout.addWidget(button_box)
+
+                if dialog.exec() == QDialog.Accepted:
+                    center = center_checkbox.isChecked()
+                    scale_text = scale_input.text().strip()
+                    scale_to_mm = float(scale_text) if scale_text else None
+                else:
+                    # User canceled the dialog
+                    return
+
+                # Convert SVG to GCODE with the selected options
+                gcode = svg2gcode.svg_to_gcode(
+                    svg_content, center=center, scale_to_mm=scale_to_mm
+                )
                 self.editor.setPlainText(gcode)
                 self.process_gcode()  # Update the preview and other components
                 self.status.showMessage(
                     f"Loaded SVG and converted to GCODE: {file_name}"
+                )
+            except ValueError as e:
+                QMessageBox.critical(
+                    self,
+                    "Invalid Input",
+                    f"Please enter a valid number for scaling:\n{str(e)}",
                 )
             except Exception as e:
                 QMessageBox.critical(
