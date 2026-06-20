@@ -18,6 +18,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
@@ -28,6 +29,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QInputDialog,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenu,
     QMessageBox,
@@ -768,17 +770,17 @@ class MainWindow(QMainWindow):
 
     def load_demo(self):
         demo = """(DEMO: Polished v1.5)
-(Drag & Drop files here!)
-N10 G0 G90 G17 Z50
-N20 T1 M6
-N30 G0 X0 Y0 S1000 M3
-N40 G0 Z5
-N50 G1 Z-2 F300
-N60 G1 X50 Y0
-N70 G3 X50 Y50 I0 J25
-N80 G1 X0 Y50
-N90 G1 X0 Y0
-N100 G0 Z50 M5"""
+-(Drag & Drop files here!)
+-N10 G0 G90 G17 Z50
+-N20 T1 M6
+-N30 G0 X0 Y0 S1000 M3
+-N40 G0 Z5
+-N50 G1 Z-2 F300
+-N60 G1 X50 Y0
+-N70 G3 X50 Y50 I0 J25
+-N80 G1 X0 Y50
+-N90 G1 X0 Y0
+-N100 G0 Z50 M5"""
         self.editor.setPlainText(demo)
 
     def import_svg(self):
