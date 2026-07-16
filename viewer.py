@@ -1,5 +1,6 @@
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from PySide6.QtCore import Qt, Signal
+
 from OpenGL.GL import *
 from OpenGL.GLU import *
 import math
@@ -57,10 +58,9 @@ class NCPreviewWidget(QOpenGLWidget):
             self.update()
 
     def reset_view(self):
-        self.camera_distance = max(self.machine_size) * 1.2 # Auto zoom fit
-        self.rotation_x = -60
-        self.rotation_z = -45
-        # Centriramo kameru na sredinu masine
+        self.camera_distance = max(self.machine_size) * 1.2
+        self.rotation_x = 0
+        self.rotation_z = 0
         self.pan_x = -self.machine_size[0] / 2
         self.pan_y = self.machine_size[1] / 2
         self.update()

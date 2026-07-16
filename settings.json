@@ -1,8 +1,8 @@
 {
-    "machine_size_x": 20.0,
-    "machine_size_y": 20.0,
-    "machine_size_z": 20.0,
-    "rapid_feed": 3000.0,
+    "machine_size_x": 100.0,
+    "machine_size_y": 100.0,
+    "machine_size_z": 100.0,
+    "rapid_feed": 1000.0,
     "default_tool_dia": 1.0,
     "theme": "light",
     "tool_library": {
