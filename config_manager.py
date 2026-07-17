@@ -11,7 +11,6 @@ class ConfigManager:
             "rapid_feed": 3000.0,
             "default_tool_dia": 10.0,
             "theme": "dark",
-            # NOVO: Biblioteka alata (T broj : Precnik)
             "tool_library": {
                 "1": 10.0,
                 "2": 5.0,
@@ -28,7 +27,6 @@ class ConfigManager:
                 data = json.load(f)
                 config = self.defaults.copy()
                 config.update(data)
-                # Osiguraj da tool_library postoji (za stare korisnike)
                 if "tool_library" not in config:
                     config["tool_library"] = self.defaults["tool_library"]
                 return config

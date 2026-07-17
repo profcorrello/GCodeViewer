@@ -15,21 +15,14 @@ class SimpleParser:
         self.total_length = 0.0
         self.estimated_time = 0.0
 
-    # --- NOVO: Funkcija za detekciju gresaka ---
     def scan_for_errors(self, text, tool_library, machine_limits):
-        """
-        Vraca listu problema: 
-        [{'line': 10, 'type': 'CRITICAL', 'msg': 'Crash detected!'}, ...]
-        """
         issues = []
         
-        # Stanje simulacije
-        cx, cy, cz = 0.0, 0.0, 0.0 # Pretpostavljamo start na nuli
+        cx, cy, cz = 0.0, 0.0, 0.0
         current_feed = 0.0
         current_spindle = 0.0
         current_tool = 0
         
-        # Limiti
         lim_x, lim_y, lim_z = machine_limits
         
         lines = text.split('\n')
@@ -39,8 +32,6 @@ class SimpleParser:
             line = line.upper().strip()
             if not line: continue
             
-            # 1. Citanje parametara
-            # Trazimo F, S, T pre nego sto obradimo kretanje
             if 'F' in line:
                 m = re.search(r'F([\d\.]+)', line)
                 if m: current_feed = float(m.group(1))
@@ -53,26 +44,21 @@ class SimpleParser:
                 m = re.search(r'T(\d+)', line)
                 if m: 
                     t_val = int(m.group(1))
-                    # PROVERA: Da li alat postoji?
                     if str(t_val) not in tool_library and t_val != 0:
                         issues.append({'line': line_num, 'type': 'WARNING', 'msg': f"Tool T{t_val} not in Tool Library."})
                     current_tool = t_val
 
-            # Kretanje
             clean_line = line.split('(')[0].split(';')[0]
             if not clean_line: continue
             
-            # Parsiranje koordinata
             nx, ny, nz = cx, cy, cz
             mode = None
             
-            # Prosta detekcija G koda
             if 'G0' in clean_line or 'G00' in clean_line: mode = 'G0'
             elif 'G1' in clean_line or 'G01' in clean_line: mode = 'G1'
             elif 'G2' in clean_line or 'G02' in clean_line: mode = 'G2'
             elif 'G3' in clean_line or 'G03' in clean_line: mode = 'G3'
             
-            # Koordinate
             tokens = clean_line.replace('X',' X').replace('Y',' Y').replace('Z',' Z').split()
             moved = False
             for token in tokens:
@@ -81,26 +67,19 @@ class SimpleParser:
                 if token.startswith('Z'): nz = float(token[1:]); moved = True
 
             if moved:
-                # 2. PROVERA: Limiti masine
                 if nx > lim_x or ny > lim_y or nz > lim_z:
                     issues.append({'line': line_num, 'type': 'WARNING', 'msg': f"Move exceeds machine limits ({nx},{ny},{nz})"})
                 
-                # 3. PROVERA: Sudar (G0 ispod nule)
-                # Ako idemo brzo (G0) i cilj je ispod nule
                 if mode == 'G0' and nz < 0.0:
                      issues.append({'line': line_num, 'type': 'CRITICAL', 'msg': f"Rapid move (G0) into material (Z{nz})!"})
                 
-                # Ako idemo brzo (G0) horizontalno, a vec smo ispod nule
                 if mode == 'G0' and cz < 0.0 and (nx != cx or ny != cy):
                      issues.append({'line': line_num, 'type': 'CRITICAL', 'msg': f"Rapid lateral move inside material (Z{cz})!"})
 
-                # 4. PROVERA: Nema posmaka (F)
                 if mode in ['G1', 'G2', 'G3']:
                     if current_feed <= 0.001:
                         issues.append({'line': line_num, 'type': 'ERROR', 'msg': "Cutting move without Feed Rate (F)!"})
                     
-                    # 5. PROVERA: Vreteno ne radi (S)
-                    # (Ovo je warning jer nekad ljudi pale vreteno rucno)
                     if current_spindle <= 0.001:
                          issues.append({'line': line_num, 'type': 'WARNING', 'msg': "Cutting move with Spindle Speed 0 (S)!"})
 
@@ -108,7 +87,6 @@ class SimpleParser:
 
         return issues
 
-    # --- STARA FUNKCIJA (Ostaje ista, samo je kopiraj ispod) ---
     def parse(self, text):
         lines_to_draw = []
         self.reset_stats()
@@ -201,7 +179,6 @@ class SimpleParser:
         steps = max(6, int(sweep * radius * 0.5))
         for i in range(1, steps + 1):
             theta = start_angle + i * (sweep / steps) * (-1 if mode=='G2' else 1)
-            # Fix za smer
             if mode == 'G2': theta = start_angle + i * ((end_angle - start_angle) / steps)
             else: theta = start_angle + i * ((end_angle - start_angle) / steps)
             
