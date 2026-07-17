@@ -61,8 +61,8 @@ class NCPreviewWidget(QOpenGLWidget):
         self.camera_distance = max(self.machine_size) * 1.2
         self.rotation_x = 0
         self.rotation_z = 0
-        self.pan_x = -self.machine_size[0] / 2
-        self.pan_y = self.machine_size[1] / 2
+        self.pan_x = 0
+        self.pan_y = 0
         self.update()
 
     def initializeGL(self):
@@ -141,7 +141,6 @@ class NCPreviewWidget(QOpenGLWidget):
         shank_radius = radius * 0.8
         if shank_radius < 1.0: shank_radius = 1.0
         
-        # REZNI DEO
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, [0.7, 0.7, 0.7, 1.0])
         glMaterialfv(GL_FRONT, GL_SPECULAR, [0.9, 0.9, 0.9, 1.0])
         glMaterialf(GL_FRONT, GL_SHININESS, 80.0)
@@ -149,13 +148,11 @@ class NCPreviewWidget(QOpenGLWidget):
         glPushMatrix(); glRotatef(180, 1,0,0); gluDisk(quad, 0, radius, 24, 1); glPopMatrix()
         glPushMatrix(); glTranslatef(0, 0, cutting_len); gluDisk(quad, 0, radius, 24, 1); glPopMatrix()
 
-        # DRSKA
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, [0.3, 0.3, 0.3, 1.0])
         glPushMatrix(); glTranslatef(0, 0, cutting_len)
         gluCylinder(quad, shank_radius, shank_radius, shank_len, 16, 1)
         glTranslatef(0, 0, shank_len); gluDisk(quad, 0, shank_radius, 16, 1); glPopMatrix()
 
-        # VIZUELIZACIJA
         glDisable(GL_LIGHTING)
         glEnable(GL_BLEND)
         glColor4f(0.0, 1.0, 1.0, 0.2) 
@@ -167,13 +164,14 @@ class NCPreviewWidget(QOpenGLWidget):
 
     def draw_machine_box(self):
         mx, my, mz = self.machine_size
+        hx, hy = mx / 2, my / 2
         glColor4f(1.0, 1.0, 0.0, 0.15)
         glLineWidth(1.0)
-        glBegin(GL_LINE_LOOP); glVertex3f(0,0,0); glVertex3f(mx,0,0); glVertex3f(mx,my,0); glVertex3f(0,my,0); glEnd()
-        glBegin(GL_LINE_LOOP); glVertex3f(0,0,mz); glVertex3f(mx,0,mz); glVertex3f(mx,my,mz); glVertex3f(0,my,mz); glEnd()
+        glBegin(GL_LINE_LOOP); glVertex3f(-hx,-hy,0); glVertex3f(hx,-hy,0); glVertex3f(hx,hy,0); glVertex3f(-hx,hy,0); glEnd()
+        glBegin(GL_LINE_LOOP); glVertex3f(-hx,-hy,mz); glVertex3f(hx,-hy,mz); glVertex3f(hx,hy,mz); glVertex3f(-hx,hy,mz); glEnd()
         glBegin(GL_LINES)
-        glVertex3f(0,0,0); glVertex3f(0,0,mz); glVertex3f(mx,0,0); glVertex3f(mx,0,mz)
-        glVertex3f(mx,my,0); glVertex3f(mx,my,mz); glVertex3f(0,my,0); glVertex3f(0,my,mz)
+        glVertex3f(-hx,-hy,0); glVertex3f(-hx,-hy,mz); glVertex3f(hx,-hy,0); glVertex3f(hx,-hy,mz)
+        glVertex3f(hx,hy,0); glVertex3f(hx,hy,mz); glVertex3f(-hx,hy,0); glVertex3f(-hx,hy,mz)
         glEnd()
 
     def draw_axes(self):
@@ -184,25 +182,22 @@ class NCPreviewWidget(QOpenGLWidget):
         glEnd()
 
     def draw_grid(self):
-        # --- NOVO: PRILAGODLJIVA MREZA ---
         if self.is_dark: glColor3f(0.3, 0.3, 0.3)
         else: glColor3f(0.7, 0.7, 0.7)
         glLineWidth(1.0)
         glBegin(GL_LINES)
         
-        # Uzimamo velicinu masine
         mx, my, _ = self.machine_size
-        step = 50 # Svakih 50mm
+        hx, hy = mx / 2, my / 2
+        step = 10
         
-        # Crtamo X linije (duz Y ose)
-        for x in range(0, int(mx) + 1, step):
-            glVertex3f(x, 0, 0)
-            glVertex3f(x, my, 0)
+        for x in range(-int(hx), int(hx) + 1, step):
+            glVertex3f(x, -hy, 0)
+            glVertex3f(x, hy, 0)
             
-        # Crtamo Y linije (duz X ose)
-        for y in range(0, int(my) + 1, step):
-            glVertex3f(0, y, 0)
-            glVertex3f(mx, y, 0)
+        for y in range(-int(hy), int(hy) + 1, step):
+            glVertex3f(-hx, y, 0)
+            glVertex3f(hx, y, 0)
             
         glEnd()
 
