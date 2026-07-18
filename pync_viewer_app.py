@@ -1,3 +1,4 @@
+import os
 import re
 import sys
 
@@ -638,10 +639,13 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Error", f"Cannot open file:\n{str(e)}")
 
     def open_file(self):
+        last_dir = self.settings.get("last_gcode_path", "")
         f, _ = QFileDialog.getOpenFileName(
-            self, "Open", "", "NC (*.nc *.gcode);;All (*)"
+            self, "Open", last_dir, "NC (*.nc *.gcode);;All (*)"
         )
         if f:
+            self.settings["last_gcode_path"] = os.path.dirname(f)
+            self.cfg_manager.save_config(self.settings)
             self.load_file_from_path(f)
 
     def save_file(self):
@@ -727,18 +731,32 @@ class MainWindow(QMainWindow):
                 )
 
     def load_demo(self):
-        demo = """(DEMO: Polished v1.5)
+        demo = """(DEMO: Arrow)
 -(Drag & Drop files here!)
--N10 G0 G90 G17 Z50
--N20 T1 M6
--N30 G0 X0 Y0 S1000 M3
--N40 G0 Z5
--N50 G1 Z-2 F300
--N60 G1 X50 Y0
--N70 G3 X50 Y50 I0 J25
--N80 G1 X0 Y50
--N90 G1 X0 Y0
--N100 G0 Z50 M5"""
+S3000  ; 
+M3
+G21  ; (All units in mm)
+;  ; (Start cutting path id: path2115)
+;  ; (Change tool to Default tool)
+
+G0 X-3.749996 Y3.749950
+G1  F100.000000
+G1 X-0.000061 Y7.500007  F400.000000
+G1 X3.749996 Y3.750074 
+G1 X1.874998 Y3.750043 
+G1 X1.875182 Y-7.499945 
+G1 X-1.874814 Y-7.500007 
+G1 X-1.874998 Y3.749981 
+G1 X-3.749996 Y3.749950 
+
+;  ; (End cutting path id: path2115)
+;  ; (Start cutting path id: path2115)
+;  ; (Change tool to Default tool)
+
+G0 X-3.749996 Y3.749950
+M5
+G0 X0.000000 Y0.000000
+M2"""
         self.editor.setPlainText(demo)
 
 

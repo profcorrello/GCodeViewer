@@ -16,7 +16,8 @@ class ConfigManager:
                 "2": 5.0,
                 "3": 2.0,
                 "4": 20.0
-            }
+            },
+            "last_gcode_path": ""
         }
 
     def load_config(self):

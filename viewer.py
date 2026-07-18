@@ -144,8 +144,7 @@ class NCPreviewWidget(QOpenGLWidget):
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, [0.7, 0.7, 0.7, 1.0])
         glMaterialfv(GL_FRONT, GL_SPECULAR, [0.9, 0.9, 0.9, 1.0])
         glMaterialf(GL_FRONT, GL_SHININESS, 80.0)
-        gluCylinder(quad, radius, radius, cutting_len, 24, 1)
-        glPushMatrix(); glRotatef(180, 1,0,0); gluDisk(quad, 0, radius, 24, 1); glPopMatrix()
+        gluCylinder(quad, 0, radius, cutting_len, 24, 1)
         glPushMatrix(); glTranslatef(0, 0, cutting_len); gluDisk(quad, 0, radius, 24, 1); glPopMatrix()
 
         glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, [0.3, 0.3, 0.3, 1.0])
@@ -157,8 +156,7 @@ class NCPreviewWidget(QOpenGLWidget):
         glEnable(GL_BLEND)
         glColor4f(0.0, 1.0, 1.0, 0.2) 
         viz_radius = radius + 0.1
-        gluCylinder(quad, viz_radius, viz_radius, cutting_len + 2, 24, 1)
-        gluDisk(quad, viz_radius-0.5, viz_radius, 24, 1)
+        gluCylinder(quad, 0, viz_radius, cutting_len + 2, 24, 1)
         glEnable(GL_LIGHTING)
         glPopMatrix()
 

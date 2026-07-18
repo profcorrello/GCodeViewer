@@ -1,0 +1,1 @@
+pyinstaller --onefile --exclude PyQt5 --exclude PyQt6 --exclude PyQt6-WebEngine pync_viewer_app.py
